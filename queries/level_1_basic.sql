@@ -1,24 +1,24 @@
 -- ============================================
--- LEVEL 1 — BASIC (4 câu)
--- Kiểm tra: SELECT – WHERE – JOIN
+-- LEVEL 1 — BASIC SQL
+-- Objective: Test basic filtering, sorting, aggregation, and JOIN
 -- ============================================
 
 -- ============================================
--- Câu 1 — Lấy danh sách khách hàng ở Hà Nội
+-- Q1. Retrieve all customers living in Hanoi
 -- ============================================
--- Mục tiêu: Test khả năng sử dụng WHERE clause cơ bản
--- Kỹ năng: Filtering data
+-- Focus: WHERE clause
+-- Skills: Basic filtering
 
 SELECT *
 FROM customers
-WHERE city = 'Hà Nội';
+WHERE city = 'Hanoi';
 
 
 -- ============================================
--- Câu 2 — Lấy 10 đơn hàng mới nhất
+-- Q2. Get the 10 most recent orders
 -- ============================================
--- Mục tiêu: Test khả năng sắp xếp và giới hạn kết quả
--- Kỹ năng: ORDER BY, LIMIT
+-- Focus: ORDER BY, LIMIT
+-- Skills: Sorting and limiting results
 
 SELECT *
 FROM orders
@@ -27,23 +27,25 @@ LIMIT 10;
 
 
 -- ============================================
--- Câu 3 — Đếm số lượng khách hàng theo thành phố
+-- Q3. Count the number of customers by city
 -- ============================================
--- Mục tiêu: Test khả năng nhóm dữ liệu và đếm
--- Kỹ năng: GROUP BY, COUNT
+-- Focus: GROUP BY
+-- Skills: Aggregation and grouping
 
 SELECT 
     city, 
     COUNT(*) AS total_customers
 FROM customers
-GROUP BY city;
+GROUP BY city
+ORDER BY total_customers DESC;
 
 
 -- ============================================
--- Câu 4 — JOIN 2 bảng để lấy chi tiết đơn hàng
+-- Q4. Join customers and orders to show basic order details
 -- ============================================
--- Mục tiêu: Test khả năng JOIN cơ bản giữa 2 bảng
--- Kỹ năng: INNER JOIN
+-- Expected fields: order_id, customer_id, city, total_amount
+-- Focus: INNER JOIN
+-- Skills: Joining two tables
 
 SELECT 
     o.order_id, 
@@ -51,4 +53,5 @@ SELECT
     c.city, 
     o.total_amount
 FROM orders o
-JOIN customers c ON o.customer_id = c.customer_id;
+INNER JOIN customers c ON o.customer_id = c.customer_id
+ORDER BY o.order_date DESC;

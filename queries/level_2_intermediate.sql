@@ -1,29 +1,31 @@
 -- ============================================
--- LEVEL 2 — INTERMEDIATE (4 câu)
--- Kiểm tra: GROUP BY – Aggregation – HAVING
+-- LEVEL 2 — INTERMEDIATE SQL
+-- Objective: Test GROUP BY, Aggregation, HAVING
 -- ============================================
 
 -- ============================================
--- Câu 5 — Tính tổng doanh thu theo trạng thái đơn hàng
+-- Q5. Calculate total revenue by order status
 -- ============================================
--- Mục tiêu: Test khả năng tổng hợp dữ liệu theo nhóm
--- Kỹ năng: GROUP BY, SUM
+-- Focus: GROUP BY with multiple aggregations
+-- Skills: SUM, COUNT, AVG with grouping
 
 SELECT 
     status,
     COUNT(*) AS total_orders,
     SUM(total_amount) AS total_revenue,
-    AVG(total_amount) AS avg_order_value
+    AVG(total_amount) AS avg_order_value,
+    MIN(total_amount) AS min_order_value,
+    MAX(total_amount) AS max_order_value
 FROM orders
 GROUP BY status
 ORDER BY total_revenue DESC;
 
 
 -- ============================================
--- Câu 6 — Tìm khách hàng có tổng giá trị đơn hàng > 50 triệu
+-- Q6. Find customers with total order value > 50M VND
 -- ============================================
--- Mục tiêu: Test khả năng lọc sau khi nhóm
--- Kỹ năng: GROUP BY, HAVING, SUM
+-- Focus: HAVING clause
+-- Skills: Filtering aggregated results
 
 SELECT 
     c.customer_id,
@@ -32,7 +34,7 @@ SELECT
     COUNT(o.order_id) AS total_orders,
     SUM(o.total_amount) AS total_spent
 FROM customers c
-JOIN orders o ON c.customer_id = o.customer_id
+INNER JOIN orders o ON c.customer_id = o.customer_id
 WHERE o.status = 'delivered'
 GROUP BY c.customer_id, c.city, c.gender
 HAVING SUM(o.total_amount) > 50000000
@@ -40,10 +42,10 @@ ORDER BY total_spent DESC;
 
 
 -- ============================================
--- Câu 7 — Tính doanh thu theo tháng năm 2024
+-- Q7. Calculate monthly revenue for 2024
 -- ============================================
--- Mục tiêu: Test khả năng xử lý date và nhóm theo thời gian
--- Kỹ năng: DATE functions, GROUP BY
+-- Focus: Date functions with GROUP BY
+-- Skills: YEAR(), MONTH(), date aggregation
 
 SELECT 
     YEAR(order_date) AS year,
@@ -59,10 +61,10 @@ ORDER BY year, month;
 
 
 -- ============================================
--- Câu 8 — Top 5 sản phẩm bán chạy nhất
+-- Q8. Top 5 best-selling products
 -- ============================================
--- Mục tiêu: Test khả năng JOIN nhiều bảng và tổng hợp
--- Kỹ năng: Multiple JOINs, GROUP BY, ORDER BY, LIMIT
+-- Focus: Multiple JOINs with aggregation
+-- Skills: Joining 3+ tables, complex aggregation
 
 SELECT 
     p.product_id,
@@ -72,8 +74,8 @@ SELECT
     SUM(oi.quantity) AS total_quantity_sold,
     SUM(oi.price * oi.quantity) AS total_revenue
 FROM products p
-JOIN order_items oi ON p.product_id = oi.product_id
-JOIN orders o ON oi.order_id = o.order_id
+INNER JOIN order_items oi ON p.product_id = oi.product_id
+INNER JOIN orders o ON oi.order_id = o.order_id
 WHERE o.status = 'delivered'
 GROUP BY p.product_id, p.category, p.brand
 ORDER BY total_quantity_sold DESC

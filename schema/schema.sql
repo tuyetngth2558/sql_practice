@@ -54,7 +54,7 @@ CREATE TABLE orders (
 -- Stores order line items
 -- ============================================
 CREATE TABLE order_items (
-    item_id INT PRIMARY KEY AUTO_INCREMENT,
+    order_item_id INT PRIMARY KEY AUTO_INCREMENT,
     order_id INT NOT NULL,
     product_id INT NOT NULL,
     price DECIMAL(10, 2) NOT NULL,

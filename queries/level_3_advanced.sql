@@ -1,13 +1,13 @@
 -- ============================================
--- LEVEL 3 — ADVANCED (4 câu)
--- Kiểm tra: Window Functions
+-- LEVEL 3 — ADVANCED SQL
+-- Objective: Test Window Functions
 -- ============================================
 
 -- ============================================
--- Câu 9 — Xếp hạng khách hàng theo tổng chi tiêu
+-- Q9. Rank customers by total spending
 -- ============================================
--- Mục tiêu: Test khả năng sử dụng RANK/ROW_NUMBER
--- Kỹ năng: Window functions, RANK()
+-- Focus: RANK() and ROW_NUMBER() window functions
+-- Skills: Ranking with window functions
 
 SELECT 
     c.customer_id,
@@ -18,17 +18,18 @@ SELECT
     RANK() OVER (ORDER BY SUM(o.total_amount) DESC) AS spending_rank,
     ROW_NUMBER() OVER (ORDER BY SUM(o.total_amount) DESC) AS row_num
 FROM customers c
-JOIN orders o ON c.customer_id = o.customer_id
+INNER JOIN orders o ON c.customer_id = o.customer_id
 WHERE o.status = 'delivered'
 GROUP BY c.customer_id, c.city, c.gender
-ORDER BY spending_rank;
+ORDER BY spending_rank
+LIMIT 20;
 
 
 -- ============================================
--- Câu 10 — Tính tỷ lệ % doanh thu của mỗi thành phố
+-- Q10. Calculate revenue percentage by city
 -- ============================================
--- Mục tiêu: Test khả năng tính tỷ lệ phần trăm với window function
--- Kỹ năng: Window functions, SUM() OVER()
+-- Focus: SUM() OVER() for percentage calculations
+-- Skills: Window aggregation, percentage calculation
 
 SELECT 
     c.city,
@@ -37,17 +38,17 @@ SELECT
     SUM(SUM(o.total_amount)) OVER () AS total_revenue,
     ROUND(SUM(o.total_amount) * 100.0 / SUM(SUM(o.total_amount)) OVER (), 2) AS revenue_percentage
 FROM customers c
-JOIN orders o ON c.customer_id = o.customer_id
+INNER JOIN orders o ON c.customer_id = o.customer_id
 WHERE o.status = 'delivered'
 GROUP BY c.city
 ORDER BY city_revenue DESC;
 
 
 -- ============================================
--- Câu 11 — So sánh doanh thu tháng hiện tại vs tháng trước
+-- Q11. Compare current month vs previous month revenue
 -- ============================================
--- Mục tiêu: Test khả năng sử dụng LAG/LEAD
--- Kỹ năng: Window functions, LAG()
+-- Focus: LAG() window function
+-- Skills: Period-over-period comparison
 
 SELECT 
     YEAR(order_date) AS year,
@@ -57,7 +58,7 @@ SELECT
     SUM(total_amount) - LAG(SUM(total_amount)) OVER (ORDER BY YEAR(order_date), MONTH(order_date)) AS revenue_diff,
     ROUND(
         (SUM(total_amount) - LAG(SUM(total_amount)) OVER (ORDER BY YEAR(order_date), MONTH(order_date))) 
-        * 100.0 / LAG(SUM(total_amount)) OVER (ORDER BY YEAR(order_date), MONTH(order_date)), 
+        * 100.0 / NULLIF(LAG(SUM(total_amount)) OVER (ORDER BY YEAR(order_date), MONTH(order_date)), 0), 
         2
     ) AS growth_percentage
 FROM orders
@@ -67,10 +68,10 @@ ORDER BY year, month;
 
 
 -- ============================================
--- Câu 12 — Tìm top 3 sản phẩm bán chạy nhất mỗi danh mục
+-- Q12. Find top 3 products per category
 -- ============================================
--- Mục tiêu: Test khả năng partition và rank theo nhóm
--- Kỹ năng: Window functions, PARTITION BY, ROW_NUMBER()
+-- Focus: PARTITION BY with ROW_NUMBER()
+-- Skills: Ranking within groups
 
 WITH product_sales AS (
     SELECT 
@@ -81,8 +82,8 @@ WITH product_sales AS (
         SUM(oi.price * oi.quantity) AS total_revenue,
         ROW_NUMBER() OVER (PARTITION BY p.category ORDER BY SUM(oi.quantity) DESC) AS rank_in_category
     FROM products p
-    JOIN order_items oi ON p.product_id = oi.product_id
-    JOIN orders o ON oi.order_id = o.order_id
+    INNER JOIN order_items oi ON p.product_id = oi.product_id
+    INNER JOIN orders o ON oi.order_id = o.order_id
     WHERE o.status = 'delivered'
     GROUP BY p.product_id, p.category, p.brand
 )
